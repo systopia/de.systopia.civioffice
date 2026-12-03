@@ -94,7 +94,7 @@ class RenderWebAction extends AbstractAction {
   private RenderQueueRunner $queueRunner;
 
   public function __construct(RenderQueueBuilderFactory $queueBuilderFactory, RenderQueueRunner $queueRunner) {
-    parent::__construct('Civioffice', 'render');
+    parent::__construct('Civioffice', 'renderWeb');
     $this->queueBuilderFactory = $queueBuilderFactory;
     $this->queueRunner = $queueRunner;
   }
