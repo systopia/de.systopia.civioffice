@@ -271,9 +271,9 @@ final class LocalUnoconvRendererType implements DocumentRendererTypeInterface {
     // make sure the unoconv path is in the environment
     //  see https://stackoverflow.com/a/43083964
     $ourPath = dirname($this->unoconvBinaryPath);
-    /** @var string $pathEnv */
+    // Might be FALSE in web context, if PATH is not set.
     $pathEnv = getenv('PATH');
-    $paths = explode(PATH_SEPARATOR, $pathEnv);
+    $paths = FALSE === $pathEnv ? [] : explode(PATH_SEPARATOR, $pathEnv);
     if (!in_array($ourPath, $paths, TRUE)) {
       $paths[] = $ourPath;
       putenv('PATH=' . implode(PATH_SEPARATOR, $paths));
