@@ -39,6 +39,9 @@ You will have to enter the following:
 - **The path to the binary of unoconv**: Usually this is `/usr/bin/unoconv`.
   The path can otherwise be determined with the following console
   command: ``which unoconv``.
+  If unoconv does not work with your LibreOffice version, you can enter the
+  path to `scripts/soffice-unoconv-wrapper.sh` instead (see
+  [Installation](installation.md#using-libreoffice-directly-instead-of-unoconv)).
 - **The path to the temp folder**: A subfolder of
   CiviCRM's `templates_c` directory. As an example, on a Drupal-based site,
   this might look
