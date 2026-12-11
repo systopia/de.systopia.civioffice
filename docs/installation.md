@@ -19,6 +19,38 @@ Please note that unoconv is deprecated.
 If `unoconv --version` prints out the unoconv version, your installation was
 successful.
 
+### Using LibreOffice directly instead of unoconv
+
+unoconv is no longer maintained and does not work with recent LibreOffice
+versions (e.g. `AttributeError: module 'unohelper' has no attribute
+'absolutize'`). In this case, the CiviOffice log only shows
+`Return code 0 expected, but is 1`.
+
+As a workaround, the extension ships the script
+`scripts/soffice-unoconv-wrapper.sh`. It accepts the unoconv options used by
+CiviOffice and calls `soffice --headless --convert-to` directly. Only
+LibreOffice is needed (e.g. the Debian package `libreoffice-writer`), neither
+unoconv nor Python.
+
+1. Copy the script to a location outside the web root and make it executable:
+   ```bash
+   sudo cp scripts/soffice-unoconv-wrapper.sh /usr/local/bin/
+   sudo chmod 755 /usr/local/bin/soffice-unoconv-wrapper.sh
+   ```
+2. Test it as the web server's user:
+   ```bash
+   echo test > /tmp/test.txt
+   sudo -u www-data /usr/local/bin/soffice-unoconv-wrapper.sh -f pdf -o /tmp/test.pdf /tmp/test.txt
+   ```
+3. In the renderer configuration, enter
+   `/usr/local/bin/soffice-unoconv-wrapper.sh` as path to the unoconv
+   executable.
+
+If `soffice` is not in the `PATH` of the web server, set the environment
+variable `SOFFICE_BINARY`. To log every call (including the arguments passed by
+CiviOffice), set `UNOCONV_WRAPPER_LOG` to a file writable by the web server's
+user.
+
 ## Installing the extension
 
 This extension needs to be installed manually into CiviCRM. It is not (yet)
