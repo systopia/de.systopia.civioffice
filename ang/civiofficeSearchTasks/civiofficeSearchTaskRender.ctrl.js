@@ -80,7 +80,8 @@
         rendererUri: $scope.renderer.uri,
         documentUri: $scope.documentUri,
         mimeType: $scope.mimeType,
-        activityTypeId: $scope.activityTypeId,
+        // An emptied select yields '', which the action's ?int parameter rejects.
+        activityTypeId: $scope.activityTypeId || null,
         liveSnippets: $scope.liveSnippets,
       }).then((result) => {
         window.open(result.redirect);
