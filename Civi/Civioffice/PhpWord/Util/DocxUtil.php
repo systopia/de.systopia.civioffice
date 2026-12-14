@@ -234,14 +234,16 @@ final class DocxUtil {
     );
 
     // Remove empty paragraphs that might have been created before/after the
-    // macro.
-    $emptyParagraph = sprintf(
-      '<w:p>%s<w:r>%s<w:t xml:space="preserve"></w:t></w:r></w:p>',
-      $extractedParagraphStyle,
-      $extractedTextRunStyle
-    );
+    // macro. Word and Google Docs add attributes to the elements, and there might
+    // be additional w:r elements without text.
+    $attributes = '(?: [^>]*)?';
+    $runWithoutText = "<w:r$attributes>(?:<w:rPr(?:(?!<w:rPr).)*</w:rPr>)?</w:r>";
+    $emptyParagraphRegex = "#<w:p$attributes>" . preg_quote($extractedParagraphStyle, '#')
+      . "<w:r$attributes>" . preg_quote($extractedTextRunStyle, '#') . '<w:t xml:space="preserve"></w:t></w:r>'
+      . "(?:$runWithoutText)*</w:p>#";
 
-    return str_replace($emptyParagraph, '', $result);
+    // @phpstan-ignore return.type
+    return preg_replace($emptyParagraphRegex, '', $result);
   }
 
   /**

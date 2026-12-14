@@ -892,6 +892,7 @@ final class PhpWordTemplateProcessorTest extends TestCase {
    * placeholder
    * - has a paragraph style that has a text run style.
    * - has a label with another text run style.
+   * - has no other text. The result should contain no empty paragraph.
    */
   public function testReplaceParagraphWithTextRunStyle(): void {
     $mainPart = <<<EOD
@@ -923,6 +924,16 @@ final class PhpWordTemplateProcessorTest extends TestCase {
                 <w:i w:val="true"/>
               </w:rPr>
               <w:t>Foo {place.holder}</w:t>
+            </w:r>
+          </w:p>
+          <w:p w:rsidR="00000001">
+            <w:r w:rsidR="00000001">
+              <w:t>{place.holder}</w:t>
+            </w:r>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:rtl w:val="0"/>
+              </w:rPr>
             </w:r>
           </w:p>
         </w:body>
@@ -984,6 +995,13 @@ final class PhpWordTemplateProcessorTest extends TestCase {
               <w:rPr>
                 <w:i w:val="true"/>
               </w:rPr>
+              <w:t xml:space="preserve">test 123</w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:pPr/>
+            <w:r>
+              <w:rPr/>
               <w:t xml:space="preserve">test 123</w:t>
             </w:r>
           </w:p>
