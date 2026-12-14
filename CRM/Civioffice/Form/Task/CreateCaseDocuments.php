@@ -16,7 +16,7 @@
 declare(strict_types = 1);
 
 /**
- * Membership search task: Create CiviOffice documents for selected memberships.
+ * Membership search task: Create CiviOffice documents for selected cases.
  */
 class CRM_Civioffice_Form_Task_CreateCaseDocuments extends CRM_Case_Form_Task {
   use CRM_Civioffice_Form_Task_CreateDocumentsTrait;
@@ -24,6 +24,7 @@ class CRM_Civioffice_Form_Task_CreateCaseDocuments extends CRM_Case_Form_Task {
   public function preProcess(): void {
     parent::preProcess();
     $this->entityType = 'Case';
+    $this->entityIds = $this->_entityIds;
   }
 
 }
