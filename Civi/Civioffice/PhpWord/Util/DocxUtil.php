@@ -202,9 +202,14 @@ final class DocxUtil {
     preg_match('#<w:pPr(?:(?!<w:pPr).)*</w:pPr>#', $paragraph, $matches);
     $extractedParagraphStyle = $matches[0] ?? '';
 
-    // <w:pPr> may contain <w:rPr> itself so we have to match for <w:rPr> inside <w:r>
-    preg_match('#<w:r>(?:(?!<w:r>).)*(<w:rPr(?:(?!<w:rPr).)*</w:rPr>)(?:(?!<w:r>).)*</w:r>#', $paragraph, $matches);
-    $extractedTextRunStyle = $matches[1] ?? '';
+    // Get the formatting (w:rPr) of the macro, i.e. the placeholder "${token}". In
+    // a paragraph, each piece of text with its own formatting is a separate w:r
+    // element ("text run"), e.g. a bold label and the text after it. So we need the
+    // w:r that contains the macro. It might have attributes: <w:r w:rsidR="...">.
+    $macroRegex = preg_quote($macroOpeningChars, '#');
+    preg_match("#<w:r[ >](?:(?!<w:r[ >]).)*?$macroRegex#", $paragraph, $matches);
+    preg_match('#<w:rPr(?:(?!<w:rPr).)*</w:rPr>#', $matches[0] ?? '', $matches);
+    $extractedTextRunStyle = $matches[0] ?? '';
 
     $result = str_replace(
       [

@@ -858,7 +858,9 @@ final class PhpWordTemplateProcessorTest extends TestCase {
 
   /**
    * Tests replace with a paragraph where the paragraph that contains the
-   * placeholder has a paragraph style that has a text run style.
+   * placeholder
+   * - has a paragraph style that has a text run style.
+   * - has a label with another text run style.
    */
   public function testReplaceParagraphWithTextRunStyle(): void {
     $mainPart = <<<EOD
@@ -874,6 +876,20 @@ final class PhpWordTemplateProcessorTest extends TestCase {
             <w:r>
               <w:rPr>
                 <w:b w:val="true"/>
+              </w:rPr>
+              <w:t>Foo {place.holder}</w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:b w:val="true"/>
+              </w:rPr>
+              <w:t>Label:</w:t>
+            </w:r>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:i w:val="true"/>
               </w:rPr>
               <w:t>Foo {place.holder}</w:t>
             </w:r>
@@ -913,6 +929,29 @@ final class PhpWordTemplateProcessorTest extends TestCase {
             <w:r>
               <w:rPr>
                 <w:b w:val="true"/>
+              </w:rPr>
+              <w:t xml:space="preserve">test 123</w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:b w:val="true"/>
+              </w:rPr>
+              <w:t xml:space="preserve">Label:</w:t>
+            </w:r>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:i w:val="true"/>
+              </w:rPr>
+              <w:t xml:space="preserve">Foo </w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:pPr/>
+            <w:r>
+              <w:rPr>
+                <w:i w:val="true"/>
               </w:rPr>
               <w:t xml:space="preserve">test 123</w:t>
             </w:r>
