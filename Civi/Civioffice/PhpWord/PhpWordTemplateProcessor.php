@@ -141,6 +141,8 @@ class PhpWordTemplateProcessor extends PhpWord\TemplateProcessor {
    */
   public function setElementsValue(string $search, array $elements, bool $inheritStyle = FALSE): void {
     $elementsDataList = [];
+    // Text that still needs a paragraph.
+    $inlineXml = '';
     $hasParagraphs = FALSE;
     foreach ($elements as $element) {
       $elementName = substr(
@@ -158,9 +160,23 @@ class PhpWordTemplateProcessor extends PhpWord\TemplateProcessor {
       /** @var \PhpOffice\PhpWord\Writer\Word2007\Element\AbstractElement $elementWriter */
       $elementWriter = new $objectClass($xmlWriter, $element, !$withParagraph);
       $elementWriter->write();
-      /** @var list<string> $elementsDataList */
-      $elementsDataList[] = preg_replace('/>\s+</', '><', $xmlWriter->getData());
+      // Remove white space between XML tags.
+      /** @var string $xml */
+      $xml = preg_replace('/>\s+</', '><', $xmlWriter->getData());
+      if ($withParagraph) {
+        // The element brings its own paragraph, e.g. <p>, <li> or <table>. The
+        // text before it has to be in a paragraph as well.
+        array_push($elementsDataList, $this->wrapInParagraph($inlineXml), $xml);
+        $inlineXml = '';
+      }
+      else {
+        // Formatted text or a line break. Collect them, so that for example
+        // "Some <strong>bold</strong> text" ends up in a single paragraph.
+        $inlineXml .= $xml;
+      }
     }
+    // If there is only text, it's inserted into the existing paragraph.
+    $elementsDataList[] = $hasParagraphs ? $this->wrapInParagraph($inlineXml) : $inlineXml;
 
     $this->tempDocumentHeaders = array_map(
       fn (string $partXML) => $this->setElementsValueForPart(
@@ -189,6 +205,19 @@ class PhpWordTemplateProcessor extends PhpWord\TemplateProcessor {
       ),
       $this->tempDocumentFooters
     );
+  }
+
+  /**
+   * Text is only allowed inside of paragraphs (w:p). Otherwise, Word reports an
+   * error and LibreOffice doesn't display the text.
+   *
+   * @return string
+   *   Empty string, if there is nothing to display.
+   */
+  private function wrapInParagraph(string $inlineXml): string {
+    $isEmpty = '' === trim(strip_tags($inlineXml)) && !str_contains($inlineXml, '<w:br');
+
+    return $isEmpty ? '' : "<w:p><w:pPr/>$inlineXml</w:p>";
   }
 
   /**
