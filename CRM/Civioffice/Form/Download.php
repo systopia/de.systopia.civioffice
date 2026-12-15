@@ -141,12 +141,9 @@ class CRM_Civioffice_Form_Download extends CRM_Core_Form {
           $zip = new ZipArchive();
           $zip->open($file_path_name, ZipArchive::CREATE | ZipArchive::OVERWRITE);
 
-          // add all Document-X.* files
+          // add all Document-X.* files; the name is set untranslated in CiviOffice.convert
           foreach (scandir($folder_path) as $file) {
-            // todo save name identifier at a central place
-            // todo: Check if wildcard use is okay here
-            $pattern = E::ts('Document-%1.*', [1 => '[0-9]+']);
-            if (preg_match("/{$pattern}/", $file)) {
+            if (preg_match('/^Document-[0-9]+\./', $file)) {
               $zip->addFile($folder_path . DIRECTORY_SEPARATOR . $file, $file);
             }
           }
