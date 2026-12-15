@@ -202,9 +202,14 @@ final class DocxUtil {
     preg_match('#<w:pPr(?:(?!<w:pPr).)*</w:pPr>#', $paragraph, $matches);
     $extractedParagraphStyle = $matches[0] ?? '';
 
-    // <w:pPr> may contain <w:rPr> itself so we have to match for <w:rPr> inside <w:r>
-    preg_match('#<w:r>(?:(?!<w:r>).)*(<w:rPr(?:(?!<w:rPr).)*</w:rPr>)(?:(?!<w:r>).)*</w:r>#', $paragraph, $matches);
-    $extractedTextRunStyle = $matches[1] ?? '';
+    // Get the formatting (w:rPr) of the macro, i.e. the placeholder "${token}". In
+    // a paragraph, each piece of text with its own formatting is a separate w:r
+    // element ("text run"), e.g. a bold label and the text after it. So we need the
+    // w:r that contains the macro. It might have attributes: <w:r w:rsidR="...">.
+    $macroRegex = preg_quote($macroOpeningChars, '#');
+    preg_match("#<w:r[ >](?:(?!<w:r[ >]).)*?$macroRegex#", $paragraph, $matches);
+    preg_match('#<w:rPr(?:(?!<w:rPr).)*</w:rPr>#', $matches[0] ?? '', $matches);
+    $extractedTextRunStyle = $matches[0] ?? '';
 
     $result = str_replace(
       [
@@ -229,14 +234,16 @@ final class DocxUtil {
     );
 
     // Remove empty paragraphs that might have been created before/after the
-    // macro.
-    $emptyParagraph = sprintf(
-      '<w:p>%s<w:r>%s<w:t xml:space="preserve"></w:t></w:r></w:p>',
-      $extractedParagraphStyle,
-      $extractedTextRunStyle
-    );
+    // macro. Word and Google Docs add attributes to the elements, and there might
+    // be additional w:r elements without text.
+    $attributes = '(?: [^>]*)?';
+    $runWithoutText = "<w:r$attributes>(?:<w:rPr(?:(?!<w:rPr).)*</w:rPr>)?</w:r>";
+    $emptyParagraphRegex = "#<w:p$attributes>" . preg_quote($extractedParagraphStyle, '#')
+      . "<w:r$attributes>" . preg_quote($extractedTextRunStyle, '#') . '<w:t xml:space="preserve"></w:t></w:r>'
+      . "(?:$runWithoutText)*</w:p>#";
 
-    return str_replace($emptyParagraph, '', $result);
+    // @phpstan-ignore return.type
+    return preg_replace($emptyParagraphRegex, '', $result);
   }
 
   /**

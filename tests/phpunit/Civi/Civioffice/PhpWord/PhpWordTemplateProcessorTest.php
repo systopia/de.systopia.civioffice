@@ -603,7 +603,8 @@ final class PhpWordTemplateProcessorTest extends TestCase {
 
   /**
    * When a token is replaced with a paragraph, property tags (pPr, rRr) should
-   * be copied into each paragraph/text run.
+   * be copied into each paragraph/text run. Text next to the paragraph should
+   * get its own paragraph.
    */
   public function testReplaceParagraphEnclosed(): void {
     $mainPart = <<<EOD
@@ -626,7 +627,7 @@ final class PhpWordTemplateProcessorTest extends TestCase {
 
     $templateProcessor = new TestablePhpWordTemplateProcessor($mainPart);
     $templateProcessor->civiTokensToMacros();
-    $templateProcessor->replaceHtmlToken('place.holder', '<p>test 123</p>');
+    $templateProcessor->replaceHtmlToken('place.holder', 'text <em>before</em><p>test 123</p>text after');
 
     $expectedMainPart = <<<EOD
       <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
@@ -650,7 +651,37 @@ final class PhpWordTemplateProcessorTest extends TestCase {
               <w:rPr>
                 <w:b w:val="true"/>
               </w:rPr>
+              <w:t xml:space="preserve">text </w:t>
+            </w:r>
+            <w:r>
+              <w:rPr>
+                <w:i w:val="1"/>
+                <w:iCs w:val="1"/>
+                <w:b w:val="true"/>
+              </w:rPr>
+              <w:t xml:space="preserve">before</w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="Normal"/>
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:b w:val="true"/>
+              </w:rPr>
               <w:t xml:space="preserve">test 123</w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="Normal"/>
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:b w:val="true"/>
+              </w:rPr>
+              <w:t xml:space="preserve">text after</w:t>
             </w:r>
           </w:p>
           <w:p>
@@ -858,7 +889,10 @@ final class PhpWordTemplateProcessorTest extends TestCase {
 
   /**
    * Tests replace with a paragraph where the paragraph that contains the
-   * placeholder has a paragraph style that has a text run style.
+   * placeholder
+   * - has a paragraph style that has a text run style.
+   * - has a label with another text run style.
+   * - has no other text. The result should contain no empty paragraph.
    */
   public function testReplaceParagraphWithTextRunStyle(): void {
     $mainPart = <<<EOD
@@ -876,6 +910,30 @@ final class PhpWordTemplateProcessorTest extends TestCase {
                 <w:b w:val="true"/>
               </w:rPr>
               <w:t>Foo {place.holder}</w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:b w:val="true"/>
+              </w:rPr>
+              <w:t>Label:</w:t>
+            </w:r>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:i w:val="true"/>
+              </w:rPr>
+              <w:t>Foo {place.holder}</w:t>
+            </w:r>
+          </w:p>
+          <w:p w:rsidR="00000001">
+            <w:r w:rsidR="00000001">
+              <w:t>{place.holder}</w:t>
+            </w:r>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:rtl w:val="0"/>
+              </w:rPr>
             </w:r>
           </w:p>
         </w:body>
@@ -914,6 +972,36 @@ final class PhpWordTemplateProcessorTest extends TestCase {
               <w:rPr>
                 <w:b w:val="true"/>
               </w:rPr>
+              <w:t xml:space="preserve">test 123</w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:b w:val="true"/>
+              </w:rPr>
+              <w:t xml:space="preserve">Label:</w:t>
+            </w:r>
+            <w:r w:rsidR="00000001">
+              <w:rPr>
+                <w:i w:val="true"/>
+              </w:rPr>
+              <w:t xml:space="preserve">Foo </w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:pPr/>
+            <w:r>
+              <w:rPr>
+                <w:i w:val="true"/>
+              </w:rPr>
+              <w:t xml:space="preserve">test 123</w:t>
+            </w:r>
+          </w:p>
+          <w:p>
+            <w:pPr/>
+            <w:r>
+              <w:rPr/>
               <w:t xml:space="preserve">test 123</w:t>
             </w:r>
           </w:p>
