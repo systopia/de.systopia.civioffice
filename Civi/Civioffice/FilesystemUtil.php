@@ -51,8 +51,9 @@ final class FilesystemUtil {
         }
       }
       else {
-        if (!unlink($fileInfo->getRealPath())) {
-          throw new \RuntimeException("Unable to remove '{$fileInfo->getRealPath()}'");
+        $file = $fileInfo->getPathname();
+        if ((file_exists($file) || is_link($file)) && !unlink($file)) {
+          throw new \RuntimeException("Unable to remove '{$file}'");
         }
       }
     }
